@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎙️ 秘密圣诞老人 · 真心话录制抽题</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&display=swap');
+
+        :root {
+            --paper-bg: #fcf7eb;
+            --cover-bg: #274c3b;
+            --hand-red: #c84b31;
+            --hand-green: #2d5a43;
+            --hand-gold: #d99b26;
+            --ink-color: #3b302a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: #e8dec8;
+            background-image: 
+                radial-gradient(rgba(200, 75, 49, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(45, 90, 67, 0.08) 1px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: var(--ink-color);
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 14px;
+        }
+
+        /* 飘雪动画 */
+        .snowflakes {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .snowflake {
+            position: absolute;
+            top: -10%;
+            color: #fff;
+            text-shadow: 0 0 4px rgba(180, 150, 100, 0.4);
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* 手绘主卡片 */
+        .card {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--paper-bg);
+            border: 3px solid var(--ink-color);
+            border-radius: 18px 6px 20px 6px;
+            box-shadow: 6px 8px 0px rgba(59, 48, 42, 0.2), 0 15px 30px rgba(0,0,0,0.18);
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border: 1.5px dashed var(--hand-gold);
+            border-radius: 12px 4px 14px 4px;
+            pointer-events: none;
+        }
+
+        .title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: var(--hand-red);
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            font-size: 0.8rem;
+            color: #6e5d52;
+            margin-bottom: 14px;
+        }
+
+        /* 游戏流程提示栏 */
+        .flow-box {
+            background: #fffdf7;
+            border: 1.8px solid var(--ink-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            text-align: left;
+            box-shadow: 3px 3px 0px rgba(217, 155, 38, 0.3);
+        }
+        .flow-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.15rem;
+            color: var(--hand-green);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .flow-list {
+            list-style: none;
+            font-size: 0.8rem;
+            line-height: 1.55;
+            color: #4a3f37;
+        }
+        .flow-list li {
+            margin-bottom: 4px;
+            padding-left: 4px;
+        }
+        .schedule-badge {
+            margin-top: 8px;
+            padding: 6px 10px;
+            background: #fdf2ef;
+            border: 1px dashed var(--hand-red);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--hand-red);
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* 未抽取时的盲盒信封 */
+        .envelope-box {
+            background: var(--cover-bg);
+            color: #fcf7eb;
+            border: 2.5px solid var(--ink-color);
+            border-radius: 16px;
+            padding: 34px 18px;
+            cursor: pointer;
+            box-shadow: 4px 5px 0px rgba(59, 48, 42, 0.25);
+            transition: transform 0.2s;
+        }
+        .envelope-box:active {
+            transform: scale(0.98);
+        }
+        .envelope-icon {
+            font-size: 3.6rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: float 2.4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .envelope-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.85rem;
+            color: var(--hand-gold);
+            margin-bottom: 6px;
+        }
+        .envelope-sub {
+            font-size: 0.8rem;
+            color: #e5d7b8;
+        }
+
+        /* 抽出的 2 道问题展示卡片 */
+        .questions-area {
+            display: none;
+            text-align: left;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-header-note {
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: bold;
+            color: var(--hand-green);
+            margin-bottom: 12px;
+        }
+
+        .q-card {
+            background: #fffdf8;
+            border: 2px solid var(--ink-color);
+            border-radius: 14px 4px 14px 4px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 3px 4px 0px rgba(200, 75, 49, 0.22);
+            position: relative;
+        }
+        .q-badge {
+            display: inline-block;
+            background: var(--hand-red);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 2px 9px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+        }
+        .q-text {
+            font-size: 0.94rem;
+            line-height: 1.6;
+            color: var(--ink-color);
+            font-weight: 500;
+        }
+
+        /* 底部按钮 */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 14px;
+        }
+        .action-btn {
+            padding: 11px 14px;
+            border: 2px solid var(--ink-color);
+            border-radius: 12px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px var(--ink-color);
+            transition: transform 0.1s;
+        }
+        .action-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-color);
+        }
+        .btn-copy {
+            background: var(--hand-green);
+            color: #fff;
+        }
+        .btn-redraw {
+            background: #fff9eb;
+            color: var(--ink-color);
+            font-size: 0.8rem;
+            padding: 8px;
+        }
+
+        /* 右上角悬浮音乐按钮 */
+        .music-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 50;
+            background: #fffdf7;
+            border: 2px solid var(--ink-color);
+            border-radius: 20px 6px 20px 6px;
+            padding: 4px 11px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--ink-color);
+            box-shadow: 2px 3px 0px var(--ink-color);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .music-btn.playing .note-spin {
+            display: inline-block;
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body onclick="autoPlayMusic()">
+
+    <!-- ========================================================================= -->
+    <!-- 🎵 【音乐文件放置位置】                                                    -->
+    <!-- 1. 把《Silent Night Holy Night》音频文件改名为 silent-night.mp3            -->
+    <!-- 2. 上传到 GitHub 仓库里（与本 HTML 文件放在同一个文件夹下）                 -->
+    <!-- ========================================================================= -->
+    <audio id="bgMusic" src="silent-night.mp3" autoplay loop preload="auto"></audio>
+
+    <div class="music-btn" id="musicBtn" onclick="toggleMusic(event)">
+        <span class="note-spin">🎵</span>
+        <span id="musicLabel">Silent Night</span>
+    </div>
+
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <div class="card">
+        <h1 class="title">🎙️ 圣诞真心话录制卡</h1>
+        <p class="subtitle">给五年并肩同行的我们 · 秘密圣诞老人特别环节</p>
+
+        <!-- 游戏流程提示区 -->
+        <div class="flow-box">
+            <div class="flow-title">📜 游戏与录制流程</div>
+            <ul class="flow-list">
+                <li><strong>1️⃣ 抽取题目：</strong>每人轻触下方信封，随机抽取 <strong>2 道问题</strong>，提前准备你的心里话与答案。</li>
+                <li><strong>2️⃣ 派对分享：</strong>轮流把你的答案念给自己的小主人听（匿名视频也会在派对当晚播放哦）。</li>
+                <li><strong>3️⃣ 温暖心意：</strong>最后送上一张亲手写的<strong>手写圣诞卡</strong> 💌。</li>
+            </ul>
+            <div class="schedule-badge">
+                ⏰ 准备时间充足，请于 16号晚上 / 17号早上 录制视频回答！
+            </div>
+        </div>
+
+        <!-- 阶段 1：点击抽取 2 道题 -->
+        <div id="drawEnvelope" class="envelope-box" onclick="drawTwoQuestions()">
+            <span class="envelope-icon">💌</span>
+            <div class="envelope-title" id="envTitle">轻触开启你的专属题目</div>
+            <p class="envelope-sub">👆 点击信封，随机抽取 2 道真心话问题</p>
+        </div>
+
+        <!-- 阶段 2：展示抽到的 2 道题 -->
+        <div id="questionsArea" class="questions-area">
+            <div class="q-header-note">✨ 你的专属录制题目（已为你锁定保存）：</div>
+
+            <div class="q-card">
+                <span class="q-badge" id="q1Num">问题 1</span>
+                <p class="q-text" id="q1Text"></p>
+            </div>
+
+            <div class="q-card">
+                <span class="q-badge" id="q2Num">问题 2</span>
+                <p class="q-text" id="q2Text"></p>
+            </div>
+
+            <div class="btn-group">
+                <button class="action-btn btn-copy" onclick="copyMyQuestions()">📋 一键复制题目（去备忘录写答案）</button>
+                <button class="action-btn btn-redraw" onclick="confirmRedraw()">🔄 不小心点错/想重新抽一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 完整 20 道走心问题库
+        const QUESTIONS = [
+            "1. 这一段 posting 旅程中，你觉得自己最不容易、但却坚持下来的事情是什么？",
+            "2. 有没有一个时刻，你其实很想念以前的生活、朋友，或者以前的自己？",
+            "3. 这一年来，有什么事情是你表面上说没关系，但其实心里很在意的？",
+            "4. 当你在异地感到孤单、疲惫或无助的时候，你通常会怎么安慰自己？",
+            "5. 如果可以对刚刚开始 posting 的自己说一句话，你最想说什么？",
+            "6. 你第一次认识小主人时，对她的印象是什么？现在有没有不一样？",
+            "7. 这五年，和小主人相处的过程中，有哪一个瞬间让你觉得：幸好我认识了她？",
+            "8. 有没有什么感谢小主人的话，你一直想说，却始终没有机会表达？",
+            "9. 如果有一天我们7个人再次聚在一起，你最希望我们还能一起做什么？",
+            "10. 如果小主人未来遇到挫折，开始怀疑自己的能力，你最想对她说什么？",
+            "11. 你最希望小主人在接下来的一年里，能够实现什么愿望？",
+            "12. 如果有一天小主人觉得自己撑不下去了，你希望她记得什么？",
+            "13. 如果可以替小主人拿走一种烦恼，你最希望替她拿走什么？",
+            "14. 在不同地方 posting 的日子里，你最孤单的一个时刻是什么？",
+            "15. 如果可以回到刚开始 posting 的第一天，你会提醒自己什么？",
+            "16. 这一年来，你觉得自己失去了什么？又得到了什么？",
+            "17. 如果不用考虑金钱、责任和别人的期待，你最想过怎样的生活？",
+            "18. 请给未来三年后的自己写下一句话，希望那时候的你还能记得今天的心情。",
+            "19. 你觉得现在的自己，过着以前的自己想要的生活吗？",
+            "20. 如果有一天你真的累了，不想再坚强了，你希望身边的人如何对待你？"
+        ];
+
+        let mySelected = [];
+        let isRolling = false;
+
+        // 初始化：如果本机已经抽过题，直接显示，避免刷新丢失
+        function init() {
+            createSnow();
+            const saved = localStorage.getItem("santa_my_2_questions_2026");
+            if (saved) {
+                mySelected = JSON.parse(saved);
+                renderQuestions(mySelected);
+            }
+        }
+
+        // 随机抽取 2 道不重复的问题
+        function drawTwoQuestions() {
+            if (isRolling) return;
+            autoPlayMusic();
+            isRolling = true;
+
+            const envTitle = document.getElementById("envTitle");
+            let count = 0;
+            const timer = setInterval(() => {
+                const randIdx = Math.floor(Math.random() * QUESTIONS.length) + 1;
+                envTitle.textContent = `✨ 正在抽取第 #${randIdx} 号问题...`;
+                count++;
+
+                if (count >= 14) {
+                    clearInterval(timer);
+                    isRolling = false;
+
+                    // 洗牌算法随机选出 2 道不同题目
+                    const shuffled = [...QUESTIONS].sort(() => Math.random() - 0.5);
+                    mySelected = [shuffled[0], shuffled[1]];
+
+                    // 保存到本地存储
+                    localStorage.setItem("santa_my_2_questions_2026", JSON.stringify(mySelected));
+                    renderQuestions(mySelected);
+                }
+            }, 75);
+        }
+
+        // 渲染抽到的 2 道题目
+        function renderQuestions(pair) {
+            document.getElementById("drawEnvelope").style.display = "none";
+            document.getElementById("questionsArea").style.display = "block";
+
+            // 提取题号和正文
+            const q1Parts = pair[0].split(". ");
+            const q2Parts = pair[1].split(". ");
+
+            document.getElementById("q1Num").textContent = `第一题 · 题库 #${q1Parts[0]}`;
+            document.getElementById("q1Text").textContent = q1Parts.slice(1).join(". ");
+
+            document.getElementById("q2Num").textContent = `第二题 · 题库 #${q2Parts[0]}`;
+            document.getElementById("q2Text").textContent = q2Parts.slice(1).join(". ");
+        }
+
+        // 一键复制题目到剪贴板
+        function copyMyQuestions() {
+            if (mySelected.length < 2) return;
+            const textToCopy = `🎄 我的秘密圣诞老人录制题目（16晚/17早录制）：\n\n${mySelected[0]}\n\n${mySelected[1]}\n\n📝 我的答案草稿：\n1. \n2. `;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert("✅ 已复制你的 2 道题目！\n可以直接粘贴到手机备忘录里准备答案哦~");
+            }).catch(() => {
+                alert("请长按题目文字复制，或直接截屏保存哦！");
+            });
+        }
+
+        // 确认重抽（防止误触）
+        function confirmRedraw() {
+            if (confirm("确定要放弃当前这两道题，重新抽取吗？")) {
+                localStorage.removeItem("santa_my_2_questions_2026");
+                mySelected = [];
+                document.getElementById("questionsArea").style.display = "none";
+                document.getElementById("drawEnvelope").style.display = "block";
+                drawTwoQuestions();
+            }
+        }
+
+        // 音乐自动播放
+        const audio = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        const musicLabel = document.getElementById("musicLabel");
+        let isPlaying = false;
+
+        function autoPlayMusic() {
+            if (isPlaying) return;
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.add("playing");
+                musicLabel.textContent = "Silent Night · 播放中";
+            }).catch(() => {});
+        }
+
+        window.addEventListener("DOMContentLoaded", autoPlayMusic);
+        document.addEventListener("WeixinJSBridgeReady", autoPlayMusic, false);
+
+        function toggleMusic(e) {
+            e.stopPropagation();
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                musicBtn.classList.remove("playing");
+                musicLabel.textContent = "Silent Night · 暂停";
+            } else {
+                audio.play();
+                isPlaying = true;
+                musicBtn.classList.add("playing");
+                musicLabel.textContent = "Silent Night · 播放中";
+            }
+        }
+
+        // 飘雪特效
+        function createSnow() {
+            const box = document.getElementById("snowflakes");
+            for (let i = 0; i < 18; i++) {
+                const flake = document.createElement("div");
+                flake.className = "snowflake";
+                flake.textContent = i % 2 === 0 ? "❄" : "✦";
+                flake.style.left = Math.random() * 100 + "vw";
+                flake.style.fontSize = (Math.random() * 10 + 10) + "px";
+                flake.style.animationDuration = (Math.random() * 5 + 6) + "s";
+                flake.style.animationDelay = (Math.random() * 4) + "s";
+                box.appendChild(flake);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
